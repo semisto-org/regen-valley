@@ -1,4 +1,4 @@
-# SG Game Studio · modèle de jeu Roblox
+# Regen Valley
 
 Le point de départ de chaque jeu du **Super Génial Game Studio**. Le code Luau vit dans `src/`, Rojo le synchronise avec Roblox Studio, et Claude Code peut travailler dessus.
 

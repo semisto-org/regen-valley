@@ -8,6 +8,12 @@ local Config = {
 	DefaultData = {
 		Coins = 0,
 		Level = 1,
+		Step = 1, -- étape de la première session (voir Config.Steps)
+		AppleAt = 0, -- os.time() de la plantation du pommier, 0 = pas encore planté
+		Beds = { 0, 0, 0, 0 }, -- os.time() de plantation de chaque radis, 0 = vide
+		WateredDay = 0, -- dernier jour UTC où l'arbre a été arrosé
+		Chases = 0, -- poursuites vécues
+		Caught = 0, -- ratons attrapés
 	},
 
 	StartCoins = 0,
@@ -23,6 +29,91 @@ local Config = {
 		Products = {
 			Coins100 = { Id = 0, Reward = { Coins = 100 } },
 		},
+	},
+
+	-- Étapes de la première session, dans l'ordre.
+	Steps = {
+		Brambles = 1,
+		PlantApple = 2,
+		PlantRadish = 3,
+		Harvest = 4,
+		Chase = 5,
+		Sell = 6,
+		Free = 7,
+	},
+
+	Plot = {
+		Size = 70, -- côté du terrain d'un joueur, en studs
+		Spacing = 110, -- distance entre deux terrains
+		Slots = 8, -- terrains par serveur
+		Reach = 4.5, -- distance (à plat) pour agir sur un objet en marchant dessus
+		PollRate = 0.15, -- secondes entre deux vérifications de proximité
+	},
+
+	Intro = {
+		FlyOver = 5, -- secondes de survol à l'arrivée
+	},
+
+	Radish = {
+		GrowTime = 8, -- secondes (graine éclair)
+		Price = 5, -- pièces par radis vendu
+	},
+
+	Tree = {
+		StartHeight = 1.5, -- bouture
+		MaxHeight = 16,
+		GrowSeconds = 3 * 24 * 3600, -- temps réel pour atteindre MaxHeight (à 24 h : plus grand que le joueur)
+		BirdAfter = 12 * 3600, -- premier oiseau sur l'arbre
+		WaterReward = 5, -- pièces pour l'arrosage du jour
+		NextTree = "Pear", -- prochain arbre annoncé
+	},
+
+	Raccoon = {
+		Speed = 14, -- un peu moins que le joueur (16)
+		SlowSpeed = 9, -- le premier raton ralentit à mi-parcours
+		Duration = 15, -- secondes pour l'attraper
+		CatchRadius = 7, -- zone large : toucher suffit
+		HeadStart = 1.5, -- secondes d'avance avant qu'on puisse l'attraper
+		FleeDistance = 22, -- il change de cap quand le joueur est plus près que ça
+		BandSize = 3, -- ratons de la nuit
+		BandDuration = 22,
+		StealDelay = 1.2, -- secondes entre la première récolte et le vol
+	},
+
+	Session = {
+		NightAt = 180, -- secondes de jeu avant la nuit
+		BandDelay = 6, -- secondes entre la tombée de la nuit et la bande
+		EndAt = 300, -- « Come back tomorrow »
+		EndBanner = 10, -- durée d'affichage du message de fin
+	},
+
+	-- Lumière réglée côté client (chaque joueur a sa propre heure).
+	Light = {
+		DayClock = 16.5, -- lumière dorée
+		NightClock = 22,
+		Transition = 6, -- secondes
+	},
+
+	-- Sons : 0 = silence (à remplir quand les sons sont choisis).
+	Sounds = {
+		Birdsong = 0,
+		Harvest = 0,
+		Coin = 0,
+		RaccoonSteal = 0,
+		RaccoonCaught = 0,
+	},
+
+	-- Test dans Studio seulement : 1 seconde réelle = TimeScale secondes pour la croissance de l'arbre.
+	-- Mettre 3600 pour voir « le lendemain » en 24 secondes. Ignoré hors Studio.
+	StudioTimeScale = 1,
+
+	Text = {
+		EndBanner = "Come back tomorrow. It will be taller than you.",
+		Plaque = "Planted by %s",
+		NextTree = "Next tree: %s",
+		Gain = "+%d",
+		Caught = "Got it!",
+		Missed = "It got away...",
 	},
 
 	Messages = {
