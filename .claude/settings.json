@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rojo build:*)",
+      "Bash(rojo sourcemap:*)",
+      "Bash(selene:*)",
+      "Bash(stylua:*)",
+      "Bash(./scripts/check.sh)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./**/*.rbxl)",
+      "Read(./**/*.rbxlx)",
+      "Read(./**/*.rbxm)",
+      "Read(./**/*.rbxmx)",
+      "Read(./sourcemap.json)",
+      "Read(./roblox.yml)",
+      "Read(./build/**)"
+    ]
+  }
+}
