@@ -432,9 +432,20 @@ end
 
 -- Gestes (proximité) ----------------------------------------------------
 
+-- Distance à plat jusqu'au bord de l'objet (et non son centre) : un gros objet comme l'étal
+-- réagit dès qu'on arrive contre lui, quel que soit le côté.
 local function near(part: BasePart, position: Vector3): boolean
-	local flat = Vector3.new(part.Position.X, position.Y, part.Position.Z)
-	return (flat - position).Magnitude <= Config.Plot.Reach
+	local half = part.Size / 2
+	local localPosition = part.CFrame:PointToObjectSpace(position)
+	local closest = part.CFrame:PointToWorldSpace(
+		Vector3.new(
+			math.clamp(localPosition.X, -half.X, half.X),
+			math.clamp(localPosition.Y, -half.Y, half.Y),
+			math.clamp(localPosition.Z, -half.Z, half.Z)
+		)
+	)
+	local offset = closest - position
+	return Vector3.new(offset.X, 0, offset.Z).Magnitude <= Config.Plot.Reach
 end
 
 local function useBed(plot: Plot, index: number, step: number)

@@ -46,7 +46,7 @@ local Config = {
 		Size = 70, -- côté du terrain d'un joueur, en studs
 		Spacing = 110, -- distance entre deux terrains
 		Slots = 8, -- terrains par serveur
-		Reach = 4.5, -- distance (à plat) pour agir sur un objet en marchant dessus
+		Reach = 3, -- distance (à plat) entre le joueur et le bord d'un objet pour agir dessus
 		PollRate = 0.15, -- secondes entre deux vérifications de proximité
 	},
 
