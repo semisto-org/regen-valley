@@ -253,8 +253,12 @@ local function run(player: Player, raccoons: { Raccoon }, duration: number, slow
 		if caught > 0 then
 			DataService:Increment(player, "Caught", caught)
 		end
-		local text = if caught == #raccoons then Config.Text.Caught else Config.Text.Missed
-		Remotes.get("Toast"):FireClient(player, text)
+		local all = caught == #raccoons
+		Remotes.get("Toast"):FireClient(
+			player,
+			if all then Config.Text.Caught else Config.Text.Missed,
+			if caught > 0 then "RaccoonCaught" else nil
+		)
 	end
 	return caught
 end
