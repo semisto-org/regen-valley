@@ -120,16 +120,16 @@ local Config = {
 		PuffCount = 14, -- particules d'un petit nuage (ronce arrachée, récolte)
 	},
 
-	-- Sons (Magnific, dossier « Regen Valley - sons »). 0 = silence tant que le son n'est pas importé dans Roblox.
+	-- Sons (Magnific, dossier « Regen Valley - sons »). Importés sous la communauté Roblox Semisto. 0 = silence.
 	Sounds = {
-		Birdsong = 0, -- boucle : premier oiseau sur le pommier
-		Wind = 0, -- boucle : vent dans la ruine, tant que rien ne pousse
-		Night = 0, -- boucle : grillons et chouette
-		Harvest = 0,
-		Coin = 0,
-		Bramble = 0,
-		RaccoonSteal = 0,
-		RaccoonCaught = 0,
+		Birdsong = 70620700713504, -- boucle : premier oiseau sur le pommier
+		Wind = 111615719893198, -- boucle : vent dans la ruine, tant que rien ne pousse
+		Night = 100843324658647, -- boucle : grillons et chouette
+		Harvest = 112396310770342,
+		Coin = 76553111933284,
+		Bramble = 138080042477542,
+		RaccoonSteal = 135847670850884,
+		RaccoonCaught = 101333283260644,
 	},
 	SoundVolume = {
 		Birdsong = 0.5,
