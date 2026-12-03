@@ -43,8 +43,8 @@ local Config = {
 	},
 
 	Plot = {
-		Size = 70, -- côté du terrain d'un joueur, en studs
-		Spacing = 110, -- distance entre deux terrains
+		Size = 120, -- côté du terrain d'un joueur, en studs
+		Spacing = 170, -- distance entre deux terrains
 		Slots = 8, -- terrains par serveur
 		Reach = 3, -- distance (à plat) entre le joueur et le bord d'un objet pour agir dessus
 		PollRate = 0.15, -- secondes entre deux vérifications de proximité
@@ -69,14 +69,20 @@ local Config = {
 	},
 
 	Raccoon = {
-		Speed = 14, -- un peu moins que le joueur (16)
-		SlowSpeed = 9, -- le premier raton ralentit à mi-parcours
-		Duration = 15, -- secondes pour l'attraper
-		CatchRadius = 7, -- zone large : toucher suffit
+		Speed = 14, -- vitesse de croisière (le joueur court à 16)
+		DashSpeed = 20, -- sprint quand le joueur est tout près
+		DashDistance = 12, -- distance qui déclenche le sprint
+		SlowSpeed = 11, -- le premier raton se fatigue vers la fin
+		TiredAt = 0.6, -- part du temps après laquelle il se fatigue
+		Duration = 20, -- secondes pour l'attraper
+		CatchRadius = 5, -- zone large : toucher suffit
 		HeadStart = 1.5, -- secondes d'avance avant qu'on puisse l'attraper
-		FleeDistance = 22, -- il change de cap quand le joueur est plus près que ça
+		FleeDistance = 30, -- il change de cap si le joueur lui coupe la route à moins de ça
+		Swerve = 55, -- écart maximal (degrés) autour de la direction de fuite
+		HopMin = 16, -- longueur d'un bond de fuite
+		HopMax = 30,
 		BandSize = 3, -- ratons de la nuit
-		BandDuration = 22,
+		BandDuration = 30,
 		StealDelay = 1.2, -- secondes entre la première récolte et le vol
 	},
 

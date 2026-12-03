@@ -13,6 +13,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local TUNING = Config.Raccoon
 local STEP = 0.15 -- secondes entre deux décisions du raton
 local REPICK = 2.5 -- il change de cap au moins toutes les REPICK secondes
+local MIN_REPICK = 0.4
 local MARGIN = 6 -- il reste à cette distance des bords du terrain
 
 type Raccoon = {
@@ -99,20 +100,41 @@ local function build(position: Vector3, withBasket: boolean): Raccoon
 	}
 end
 
--- Point du terrain le plus loin du joueur parmi quelques tirages : le trajet change à chaque fois.
+local function flat(vector: Vector3): Vector3
+	return Vector3.new(vector.X, 0, vector.Z)
+end
+
+-- Point de fuite : à l'opposé du joueur, avec un écart au hasard pour que le trajet change à chaque fois.
+-- Coincé contre un bord, le raton repart vers un point du terrain loin du joueur.
 local function pickWaypoint(plot: any, from: Vector3, playerPosition: Vector3): Vector3
 	local half = Config.Plot.Size / 2 - MARGIN
-	local best = from
+	local away = flat(from - playerPosition)
+	local direction = if away.Magnitude > 0.5 then away.Unit else Vector3.xAxis
+	local turn = math.rad(random:NextNumber(-TUNING.Swerve, TUNING.Swerve))
+	direction = CFrame.Angles(0, turn, 0):VectorToWorldSpace(direction)
+	local target = from + direction * random:NextNumber(TUNING.HopMin, TUNING.HopMax)
+	local localTarget = plot.Origin:PointToObjectSpace(target)
+	local clamped = plot.Origin:PointToWorldSpace(
+		Vector3.new(math.clamp(localTarget.X, -half, half), 0, math.clamp(localTarget.Z, -half, half))
+	)
+	if flat(clamped - from).Magnitude >= TUNING.HopMin / 2 then
+		return clamped
+	end
+
+	local best = clamped
 	local bestScore = -math.huge
-	for _ = 1, 6 do
+	for _ = 1, 8 do
 		local point = (plot.Origin * CFrame.new(
 			random:NextNumber(-half, half),
 			0,
 			random:NextNumber(-half, half)
 		)).Position
-		local score = (point - playerPosition).Magnitude + random:NextNumber(0, 8)
-		if (point - from).Magnitude < 10 then
-			score -= 30
+		-- Loin du joueur, et sans passer près de lui pour y aller.
+		local toPoint = flat(point - from)
+		local toPlayer = flat(playerPosition - from)
+		local score = (point - playerPosition).Magnitude
+		if toPoint.Magnitude > 1 and toPlayer.Magnitude > 1 and toPoint.Unit:Dot(toPlayer.Unit) > 0.3 then
+			score -= 40
 		end
 		if score > bestScore then
 			best = point
@@ -172,7 +194,7 @@ local function run(player: Player, raccoons: { Raccoon }, duration: number, slow
 			if
 				root
 				and elapsed >= TUNING.HeadStart
-				and (position - lastPosition).Magnitude <= TUNING.CatchRadius
+				and flat(position - lastPosition).Magnitude <= TUNING.CatchRadius
 			then
 				raccoon.Done = true
 				raccoon.Model:Destroy()
@@ -181,13 +203,28 @@ local function run(player: Player, raccoons: { Raccoon }, duration: number, slow
 			end
 			remaining += 1
 			nextTarget = nextTarget or raccoon.Root
-			if slowMidway and elapsed >= duration / 2 then
+			-- Vitesse : il sprinte quand le joueur approche, puis se fatigue (première poursuite seulement).
+			local distance = flat(position - lastPosition).Magnitude
+			local tired = slowMidway and elapsed >= duration * TUNING.TiredAt
+			if tired then
 				raccoon.Humanoid.WalkSpeed = TUNING.SlowSpeed
+			elseif slowMidway and distance <= TUNING.DashDistance then -- la bande, elle, ne sprinte pas
+				raccoon.Humanoid.WalkSpeed = TUNING.DashSpeed
+			else
+				raccoon.Humanoid.WalkSpeed = TUNING.Speed
 			end
+
 			local now = os.clock()
-			local arrived = (position - raccoon.Waypoint).Magnitude < 4
-			local cornered = (raccoon.Waypoint - lastPosition).Magnitude < TUNING.FleeDistance / 2
-			if arrived or cornered or now - raccoon.PickedAt >= REPICK then
+			local toWaypoint = flat(raccoon.Waypoint - position)
+			local toPlayer = flat(lastPosition - position)
+			local arrived = toWaypoint.Magnitude < 4
+			-- Le joueur lui coupe la route : il change de cap (au plus toutes les MIN_REPICK secondes).
+			local blocked = distance <= TUNING.FleeDistance
+				and toWaypoint.Magnitude > 1
+				and toPlayer.Magnitude > 1
+				and toWaypoint.Unit:Dot(toPlayer.Unit) > 0.5
+				and now - raccoon.PickedAt >= MIN_REPICK
+			if arrived or blocked or now - raccoon.PickedAt >= REPICK then
 				raccoon.Waypoint = pickWaypoint(plot, position, lastPosition)
 				raccoon.PickedAt = now
 			end
