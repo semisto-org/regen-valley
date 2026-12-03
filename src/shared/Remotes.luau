@@ -8,7 +8,7 @@ local RunService = game:GetService("RunService")
 local NAMES = {
 	"DataChanged", -- serveur -> client : (key: string, value: any)
 	"ShopPrompt", -- client -> serveur : (kind: "Pass" | "Product", name: string)
-	"Toast", -- serveur -> client : (text: string)
+	"Toast", -- serveur -> client : (text: string, sound: string?) ; sound = clé de Config.Sounds
 }
 
 local FOLDER_NAME = "Remotes"
