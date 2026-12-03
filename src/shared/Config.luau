@@ -98,18 +98,44 @@ local Config = {
 
 	-- Lumière réglée côté client (chaque joueur a sa propre heure).
 	Light = {
-		DayClock = 16.5, -- lumière dorée
+		DayClock = 16.8, -- fin d'après-midi : lumière dorée, ombres longues
 		NightClock = 22,
 		Transition = 6, -- secondes
+		Latitude = 38, -- incline le soleil pour des ombres en biais
+		DayBrightness = 2.6,
+		NightBrightness = 1.2,
+		DayTint = Color3.fromRGB(255, 238, 214),
+		NightTint = Color3.fromRGB(170, 190, 255),
+		-- La ruine est terne ; la couleur revient quand on plante (étape PlantRadish), puis à chaque palier.
+		DeadSaturation = -0.35,
+		AliveSaturation = 0.12,
+		HazeColor = Color3.fromRGB(255, 214, 170),
+		HazeDensity = 0.32,
+		BloomIntensity = 0.5,
+		SunRays = 0.12,
 	},
 
-	-- Sons : 0 = silence (à remplir quand les sons sont choisis).
+	Effects = {
+		Fireflies = 14, -- lucioles la nuit autour du terrain
+		PuffCount = 14, -- particules d'un petit nuage (ronce arrachée, récolte)
+	},
+
+	-- Sons (Magnific, dossier « Regen Valley - sons »). 0 = silence tant que le son n'est pas importé dans Roblox.
 	Sounds = {
-		Birdsong = 0,
+		Birdsong = 0, -- boucle : premier oiseau sur le pommier
+		Wind = 0, -- boucle : vent dans la ruine, tant que rien ne pousse
+		Night = 0, -- boucle : grillons et chouette
 		Harvest = 0,
 		Coin = 0,
+		Bramble = 0,
 		RaccoonSteal = 0,
 		RaccoonCaught = 0,
+	},
+	SoundVolume = {
+		Birdsong = 0.5,
+		Wind = 0.45,
+		Night = 0.5,
+		Effects = 0.7,
 	},
 
 	-- Test dans Studio seulement : 1 seconde réelle = TimeScale secondes pour la croissance de l'arbre.

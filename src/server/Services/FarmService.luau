@@ -537,7 +537,7 @@ local function poll(plot: Plot)
 				local gain = basket * Config.Radish.Price
 				player:SetAttribute("Basket", 0)
 				DataService:Increment(player, "Coins", gain)
-				Remotes.get("Toast"):FireClient(player, string.format(Config.Text.Gain, gain))
+				Remotes.get("Toast"):FireClient(player, string.format(Config.Text.Gain, gain), "Coin")
 				if step == STEPS.Sell then
 					setStep(plot, STEPS.Free)
 					buildNextTree(plot)
@@ -560,7 +560,8 @@ local function poll(plot: Plot)
 	then
 		DataService:Set(player, "WateredDay", today)
 		DataService:Increment(player, "Coins", Config.Tree.WaterReward)
-		Remotes.get("Toast"):FireClient(player, string.format(Config.Text.Gain, Config.Tree.WaterReward))
+		Remotes.get("Toast")
+			:FireClient(player, string.format(Config.Text.Gain, Config.Tree.WaterReward), "Coin")
 	end
 
 	refreshTarget(plot)
