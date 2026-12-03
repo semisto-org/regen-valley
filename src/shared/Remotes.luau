@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local NAMES = {
 	"DataChanged", -- serveur -> client : (key: string, value: any)
 	"ShopPrompt", -- client -> serveur : (kind: "Pass" | "Product", name: string)
+	"Toast", -- serveur -> client : (text: string)
 }
 
 local FOLDER_NAME = "Remotes"

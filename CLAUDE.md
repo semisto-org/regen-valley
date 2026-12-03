@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Roblox game, Luau, synced to Studio with Rojo. Team: Michael (code) and Eliott (game design, marketing). Reply to them in French.
+Roblox game, Luau, synced to Studio with Rojo. Regen Valley: Michael's solo project for Semisto (no Eliott), audience 11+. Reply in French.
 
 ## Map
 - `src/server/` → ServerScriptService.Server. `Main.server.luau` boots every module in `Services/`.
@@ -10,7 +10,9 @@ Roblox game, Luau, synced to Studio with Rojo. Team: Michael (code) and Eliott (
 - `docs/REGLES.md`: studio rules as a checklist (first session, mobile, UI/art, ethical monetization). Read it before delivering anything players see.
 - `docs/STYLE.md`: art direction (references, palette, UI kit, models, lighting). Read it before any visual task.
 - Existing services: `DataService` (ProfileStore: Get/Set/Increment/IsLoaded), `LeaderstatsService`, `ShopService` (passes + products from `Config.Shop`, prices read live, idempotent receipts). Client: `DataController` (Get/OnChanged).
-- Remotes: `DataChanged` (server→client), `ShopPrompt` (client→server).
+- Regen Valley grey-box of the first 5 minutes (tuning in `Config`, no buttons: every gesture is walking onto an object): `FarmService` (one plot per player: ruin, brambles, apple tree grown by real elapsed time with plaque and bird, 4 radish beds, sell stand; first-session steps `Config.Steps` saved in `Step`; proximity poll; GetPlot/SetTarget/AddBasket/GetBasket/ChaseDone), `RaccoonService` (server humanoid raccoon that steals the basket and flees inside the plot, caught by distance; Steal/Band/IsChased), `SessionService` (per-player timeline through the `Phase` player attribute: Day, Night with the band of three, End banner). Saved data: Coins, Level, Step, AppleAt, Beds, WateredDay, Chases, Caught. Player attributes read by the client: `Basket`, `Phase`, `ChaseEnd`, `ChaseTotal`, `Intro`, `PlotCenter`, `PlotReady`, `Bird`; ObjectValue `Target` under the player.
+- Controllers: `HudController` (coins, basket, chase countdown disc, toasts, end banner; UIScale on 720 px; Toast), `GuideController` (yellow beam to `Target`), `PlantViewController` (radish growth tween from `RipeAt`), `AmbianceController` (per-player golden light and night, birdsong from `Config.Sounds`, 0 = silent), `IntroController` (first-arrival fly-over). Shared: `Modules/Growth` (tree height, bird, radish ripeness; `Config.StudioTimeScale` speeds the tree up in Studio).
+- Remotes: `DataChanged` (server→client), `ShopPrompt` (client→server), `Toast` (server→client, text).
 - Packages: Wally (`wally.toml`) → `ServerPackages/` (gitignored, `wally install`). Never edit packages.
 - `.claude/skills/`: Eliott's skills (genre game, retheme, animations/VFX, UI, idea review committee). `.claude/agents/comite-*`: the committee's subagents. Inside this repo, code goes in `src/` per these conventions, not into the place.
 

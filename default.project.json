@@ -1,5 +1,5 @@
 {
-  "name": "sg-game",
+  "name": "regen-valley",
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
