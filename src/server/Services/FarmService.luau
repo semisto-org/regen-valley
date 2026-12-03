@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Growth = require(ReplicatedStorage.Shared.Modules.Growth)
+local Models = require(script.Parent.Parent.Models)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local STEPS = Config.Steps
@@ -124,6 +125,10 @@ local function sizeTree(plot: Plot)
 	trunk.CFrame = base * CFrame.new(0, height * 0.3, 0)
 	crown.Size = Vector3.one * height * 0.6
 	crown.CFrame = base * CFrame.new(0, height * 0.7, 0)
+	local visual = tree:FindFirstChild("Visual")
+	if visual and visual:IsA("Model") then
+		Models.fit(visual, "AppleTree", height, base)
+	end
 	local hasBird = Growth.hasBird(appleAt, now)
 	bird.Transparency = if hasBird then 0 else 1
 	bird.CFrame = base * CFrame.new(height * 0.2, height, 0)
@@ -164,6 +169,13 @@ local function buildTree(plot: Plot)
 	)
 	label(plaque, string.format(Config.Text.Plaque, plot.Owner.DisplayName), Enum.NormalId.Back)
 	label(plaque, string.format(Config.Text.Plaque, plot.Owner.DisplayName), Enum.NormalId.Front)
+	-- Modèle importé : le tronc et la boule deviennent invisibles (le tronc garde sa collision).
+	local visual = Models.clone("AppleTree")
+	if visual then
+		(tree:FindFirstChild("Trunk") :: Part).Transparency = 1;
+		(tree:FindFirstChild("Crown") :: Part).Transparency = 1
+		visual.Parent = tree
+	end
 	tree.Parent = plot.Folder
 	plot.Tree = tree
 	sizeTree(plot)
@@ -199,24 +211,32 @@ end
 
 local function buildRadish(plot: Plot, index: number, plantedAt: number)
 	local spot = plot.BedSpots[index]
+	local visual = Models.clone("Radish")
 	local radish = make(
 		plot.Folder,
 		"Radish",
 		Vector3.one * 1.8,
 		spot.CFrame * CFrame.new(0, 0.7, 0),
 		Color3.fromRGB(226, 70, 104),
-		{ Shape = Enum.PartType.Ball, CanCollide = false }
+		{ Shape = Enum.PartType.Ball, CanCollide = false, Transparency = if visual then 1 else 0 }
 	)
-	make(
-		radish,
-		"Leaves",
-		Vector3.new(0.5, 1.6, 0.5),
-		radish.CFrame * CFrame.new(0, 1.3, 0),
-		Color3.fromRGB(86, 170, 70),
-		{
-			CanCollide = false,
-		}
-	)
+	if visual then
+		-- Modèle importé posé sur la planche ; le client le fait grossir (attribut HasVisual).
+		Models.fit(visual, "Radish", Config.Models.Radish.Height, radish.CFrame * CFrame.new(0, -0.9, 0))
+		radish:SetAttribute("HasVisual", true)
+		visual.Parent = radish
+	else
+		make(
+			radish,
+			"Leaves",
+			Vector3.new(0.5, 1.6, 0.5),
+			radish.CFrame * CFrame.new(0, 1.3, 0),
+			Color3.fromRGB(86, 170, 70),
+			{
+				CanCollide = false,
+			}
+		)
+	end
 	-- Le client fait grossir le radis jusqu'à RipeAt (heure serveur).
 	local remaining = math.max(0, Config.Radish.GrowTime - (os.time() - plantedAt))
 	radish:SetAttribute("RipeAt", Workspace:GetServerTimeNow() + remaining)

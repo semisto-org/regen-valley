@@ -103,6 +103,15 @@ local Config = {
 		Transition = 6, -- secondes
 	},
 
+	-- Modèles 3D importés à la main dans ServerStorage.<Folder>.<Nom> (blocs tant qu'ils manquent).
+	-- Height : hauteur en studs. Yaw : rotation en degrés si le modèle regarde du mauvais côté.
+	Models = {
+		Folder = "Models",
+		Raccoon = { Height = 3.4, Yaw = 180 },
+		Radish = { Height = 3, Yaw = 0 },
+		AppleTree = { Yaw = 0 }, -- sa hauteur suit la croissance (Config.Tree)
+	},
+
 	-- Sons : 0 = silence (à remplir quand les sons sont choisis).
 	Sounds = {
 		Birdsong = 0,

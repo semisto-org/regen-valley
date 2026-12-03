@@ -9,12 +9,14 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Models = require(script.Parent.Parent.Models)
 
 local TUNING = Config.Raccoon
 local STEP = 0.15 -- secondes entre deux décisions du raton
 local REPICK = 2.5 -- il change de cap au moins toutes les REPICK secondes
 local MIN_REPICK = 0.4
 local DIRECTIONS = 16 -- directions de fuite évaluées à chaque décision
+local HIP_HEIGHT = 0.2 -- espace entre le sol et la pièce racine du raton
 local MARGIN = 6 -- il reste à cette distance des bords du terrain
 
 type Raccoon = {
@@ -69,11 +71,29 @@ local function build(position: Vector3, withBasket: boolean): Raccoon
 		part.Parent = model
 		weld(part, root)
 	end
-	add("Head", Vector3.new(1.8, 1.6, 1.4), Vector3.new(0, 0.6, -2), Color3.fromRGB(150, 150, 156))
-	add("Mask", Vector3.new(1.9, 0.5, 0.4), Vector3.new(0, 0.8, -2.6), Color3.fromRGB(34, 34, 38))
-	add("Tail", Vector3.new(0.9, 0.9, 2.2), Vector3.new(0, 0.5, 2.5), Color3.fromRGB(60, 60, 66))
-	if withBasket then
-		add("Basket", Vector3.new(1.6, 1.2, 1.6), Vector3.new(0, 1.6, 0), Color3.fromRGB(190, 140, 80))
+	local visual = Models.clone("Raccoon")
+	if visual then
+		-- Modèle importé : la pièce racine devient invisible, le modèle est soudé dessus, pieds au sol.
+		root.Transparency = 1
+		local height = Config.Models.Raccoon.Height
+		Models.fit(visual, "Raccoon", height, root.CFrame * CFrame.new(0, -root.Size.Y / 2 - HIP_HEIGHT, 0))
+		Models.weldTo(visual, root)
+		visual.Parent = model
+		if withBasket then
+			add(
+				"Basket",
+				Vector3.new(1.6, 1.2, 1.6),
+				Vector3.new(0, height - 0.6, 0),
+				Color3.fromRGB(190, 140, 80)
+			)
+		end
+	else
+		add("Head", Vector3.new(1.8, 1.6, 1.4), Vector3.new(0, 0.6, -2), Color3.fromRGB(150, 150, 156))
+		add("Mask", Vector3.new(1.9, 0.5, 0.4), Vector3.new(0, 0.8, -2.6), Color3.fromRGB(34, 34, 38))
+		add("Tail", Vector3.new(0.9, 0.9, 2.2), Vector3.new(0, 0.5, 2.5), Color3.fromRGB(60, 60, 66))
+		if withBasket then
+			add("Basket", Vector3.new(1.6, 1.2, 1.6), Vector3.new(0, 1.6, 0), Color3.fromRGB(190, 140, 80))
+		end
 	end
 
 	-- R15 : seul ce type de rig utilise HipHeight (même recette que les monstres de Ding Dong Monsters).
@@ -81,7 +101,7 @@ local function build(position: Vector3, withBasket: boolean): Raccoon
 	humanoid.RigType = Enum.HumanoidRigType.R15
 	humanoid.RequiresNeck = false
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
-	humanoid.HipHeight = 0.2
+	humanoid.HipHeight = HIP_HEIGHT
 	humanoid.WalkSpeed = TUNING.Speed
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	humanoid.BreakJointsOnDeath = false
