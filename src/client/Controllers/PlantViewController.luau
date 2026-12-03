@@ -9,6 +9,36 @@ local START_SCALE = 0.2
 
 local PlantViewController = {}
 
+-- Radis en modèle importé : on fait grandir le modèle depuis son pied (ScaleTo), pas la pièce.
+local function growVisual(instance: Instance, remaining: number, progress: number)
+	local visual = instance:WaitForChild("Visual", 3)
+	if not visual or not visual:IsA("Model") then
+		return
+	end
+	local full = visual:GetScale()
+	local factor = Instance.new("NumberValue")
+	factor.Value = START_SCALE + (1 - START_SCALE) * progress
+	local function apply()
+		if visual.Parent then
+			visual:ScaleTo(full * factor.Value)
+		end
+	end
+	factor.Changed:Connect(apply)
+	apply()
+	local tween =
+		TweenService:Create(factor, TweenInfo.new(remaining, Enum.EasingStyle.Linear), { Value = 1 })
+	tween.Completed:Connect(function()
+		-- Petit rebond quand le radis est mûr.
+		factor.Value = 1.25
+		local bounce = TweenService:Create(factor, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Value = 1 })
+		bounce.Completed:Connect(function()
+			factor:Destroy()
+		end)
+		bounce:Play()
+	end)
+	tween:Play()
+end
+
 local function grow(instance: Instance)
 	if not instance:IsA("BasePart") then
 		return
@@ -19,8 +49,12 @@ local function grow(instance: Instance)
 	if remaining <= 0 then
 		return
 	end
-	local full = instance.Size
 	local progress = 1 - math.clamp(remaining / growTime, 0, 1)
+	if instance:GetAttribute("HasVisual") then
+		growVisual(instance, remaining, progress)
+		return
+	end
+	local full = instance.Size
 	instance.Size = full * (START_SCALE + (1 - START_SCALE) * progress)
 	local tween =
 		TweenService:Create(instance, TweenInfo.new(remaining, Enum.EasingStyle.Linear), { Size = full })

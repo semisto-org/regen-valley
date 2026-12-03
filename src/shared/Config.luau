@@ -120,6 +120,15 @@ local Config = {
 		PuffCount = 14, -- particules d'un petit nuage (ronce arrachée, récolte)
 	},
 
+	-- Modèles 3D importés à la main dans ServerStorage.<Folder>.<Nom> (blocs tant qu'ils manquent).
+	-- Height : hauteur en studs. Yaw : rotation en degrés si le modèle regarde du mauvais côté.
+	Models = {
+		Folder = "Models",
+		Raccoon = { Height = 3.4, Yaw = 180 },
+		Radish = { Height = 3, Yaw = 0 },
+		AppleTree = { Yaw = 0 }, -- sa hauteur suit la croissance (Config.Tree)
+	},
+
 	-- Sons (Magnific, dossier « Regen Valley - sons »). Importés sous la communauté Roblox Semisto. 0 = silence.
 	Sounds = {
 		Birdsong = 70620700713504, -- boucle : premier oiseau sur le pommier
