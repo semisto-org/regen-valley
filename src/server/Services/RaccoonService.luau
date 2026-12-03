@@ -14,6 +14,7 @@ local TUNING = Config.Raccoon
 local STEP = 0.15 -- secondes entre deux décisions du raton
 local REPICK = 2.5 -- il change de cap au moins toutes les REPICK secondes
 local MIN_REPICK = 0.4
+local DIRECTIONS = 16 -- directions de fuite évaluées à chaque décision
 local MARGIN = 6 -- il reste à cette distance des bords du terrain
 
 type Raccoon = {
@@ -104,44 +105,44 @@ local function flat(vector: Vector3): Vector3
 	return Vector3.new(vector.X, 0, vector.Z)
 end
 
--- Point de fuite : à l'opposé du joueur, avec un écart au hasard pour que le trajet change à chaque fois.
--- Coincé contre un bord, le raton repart vers un point du terrain loin du joueur.
+-- Point de fuite : parmi 16 directions, celle qui éloigne le plus du joueur tout en restant loin des bords
+-- (sinon il se piège dans un coin) et sans passer près du joueur. Un peu de hasard change le trajet à chaque fois.
+-- Règle validée par simulation (1 000 poursuites) avant d'être portée ici.
 local function pickWaypoint(plot: any, from: Vector3, playerPosition: Vector3): Vector3
 	local half = Config.Plot.Size / 2 - MARGIN
-	local away = flat(from - playerPosition)
-	local direction = if away.Magnitude > 0.5 then away.Unit else Vector3.xAxis
-	local turn = math.rad(random:NextNumber(-TUNING.Swerve, TUNING.Swerve))
-	direction = CFrame.Angles(0, turn, 0):VectorToWorldSpace(direction)
-	local target = from + direction * random:NextNumber(TUNING.HopMin, TUNING.HopMax)
-	local localTarget = plot.Origin:PointToObjectSpace(target)
-	local clamped = plot.Origin:PointToWorldSpace(
-		Vector3.new(math.clamp(localTarget.X, -half, half), 0, math.clamp(localTarget.Z, -half, half))
-	)
-	if flat(clamped - from).Magnitude >= TUNING.HopMin / 2 then
-		return clamped
-	end
-
-	local best = clamped
+	local localFrom = plot.Origin:PointToObjectSpace(from)
+	local localPlayer = plot.Origin:PointToObjectSpace(playerPosition)
+	local best = localFrom
 	local bestScore = -math.huge
-	for _ = 1, 8 do
-		local point = (plot.Origin * CFrame.new(
-			random:NextNumber(-half, half),
+	for i = 1, DIRECTIONS do
+		local angle = (i / DIRECTIONS) * math.pi * 2 + random:NextNumber(-0.15, 0.15)
+		local hop = random:NextNumber(TUNING.HopMin, TUNING.HopMax)
+		local candidate = Vector3.new(
+			math.clamp(localFrom.X + math.cos(angle) * hop, -half, half),
 			0,
-			random:NextNumber(-half, half)
-		)).Position
-		-- Loin du joueur, et sans passer près de lui pour y aller.
-		local toPoint = flat(point - from)
-		local toPlayer = flat(playerPosition - from)
-		local score = (point - playerPosition).Magnitude
-		if toPoint.Magnitude > 1 and toPlayer.Magnitude > 1 and toPoint.Unit:Dot(toPlayer.Unit) > 0.3 then
-			score -= 40
+			math.clamp(localFrom.Z + math.sin(angle) * hop, -half, half)
+		)
+		local path = flat(candidate - localFrom)
+		local length = path.Magnitude
+		if length < 6 then
+			continue
+		end
+		local wall = math.min(half - math.abs(candidate.X), half - math.abs(candidate.Z))
+		local score = flat(candidate - localPlayer).Magnitude
+			+ TUNING.WallWeight * math.min(wall, TUNING.WallCap)
+			+ random:NextNumber(0, TUNING.Noise)
+		-- Distance du joueur au trajet : on évite de lui passer sous le nez.
+		local along = math.clamp(flat(localPlayer - localFrom):Dot(path.Unit), 0, length)
+		local closest = flat(localFrom) + path.Unit * along
+		if along > 0.5 and (closest - flat(localPlayer)).Magnitude < TUNING.AvoidRadius then
+			score -= 80
 		end
 		if score > bestScore then
-			best = point
+			best = candidate
 			bestScore = score
 		end
 	end
-	return best
+	return plot.Origin:PointToWorldSpace(Vector3.new(best.X, 0, best.Z))
 end
 
 local function leave(raccoon: Raccoon, playerPosition: Vector3)
@@ -205,9 +206,11 @@ local function run(player: Player, raccoons: { Raccoon }, duration: number, slow
 			nextTarget = nextTarget or raccoon.Root
 			-- Vitesse : il sprinte quand le joueur approche, puis se fatigue (première poursuite seulement).
 			local distance = flat(position - lastPosition).Magnitude
-			local tired = slowMidway and elapsed >= duration * TUNING.TiredAt
-			if tired then
-				raccoon.Humanoid.WalkSpeed = TUNING.SlowSpeed
+			-- Fatigue progressive : de Speed à SlowSpeed entre TiredAt et la fin du temps.
+			local fatigue = (elapsed / duration - TUNING.TiredAt) / (1 - TUNING.TiredAt)
+			if slowMidway and fatigue > 0 then
+				raccoon.Humanoid.WalkSpeed = TUNING.Speed
+					+ (TUNING.SlowSpeed - TUNING.Speed) * math.min(1, fatigue)
 			elseif slowMidway and distance <= TUNING.DashDistance then -- la bande, elle, ne sprinte pas
 				raccoon.Humanoid.WalkSpeed = TUNING.DashSpeed
 			else
@@ -222,7 +225,7 @@ local function run(player: Player, raccoons: { Raccoon }, duration: number, slow
 			local blocked = distance <= TUNING.FleeDistance
 				and toWaypoint.Magnitude > 1
 				and toPlayer.Magnitude > 1
-				and toWaypoint.Unit:Dot(toPlayer.Unit) > 0.5
+				and toWaypoint.Unit:Dot(toPlayer.Unit) > 0.3
 				and now - raccoon.PickedAt >= MIN_REPICK
 			if arrived or blocked or now - raccoon.PickedAt >= REPICK then
 				raccoon.Waypoint = pickWaypoint(plot, position, lastPosition)
